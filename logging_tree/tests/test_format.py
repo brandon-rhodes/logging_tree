@@ -139,13 +139,41 @@ class FormatTests(LoggingTestCase):
    Handler Datagram server.example.com 1958
    Handler SysLog ('localhost', 514) facility=1
    Handler SMTP via mail.example.com to ['Sysadmin']
-   Handler HTTP POST to http://api.example.com//logs
+   Handler HTTP POST to http://api.example.com/logs
    Handler Buffering capacity=20000
    Handler Memory capacity=30000
      Flushes output to:
        Handler Stream %r
 ''' % (sh.stream,))
         logging.getLogger('').handlers[3].socket.close()  # or Python 3 warning
+
+    def test_http_handler_root_path(self):
+        h = logging.handlers.HTTPHandler('api.example.com', '/', 'POST')
+        logging.getLogger('').addHandler(h)
+        self.assertEqual(build_description(), '''\
+<--""
+   Level WARNING
+   Handler HTTP POST to http://api.example.com/
+''')
+
+    def test_http_handler_path_with_query(self):
+        h = logging.handlers.HTTPHandler(
+            'api.example.com:8080', '/logs?source=worker', 'GET')
+        logging.getLogger('').addHandler(h)
+        self.assertEqual(build_description(), '''\
+<--""
+   Level WARNING
+   Handler HTTP GET to http://api.example.com:8080/logs?source=worker
+''')
+
+    def test_http_handler_preserves_leading_slashes(self):
+        h = logging.handlers.HTTPHandler('api.example.com', '//logs', 'POST')
+        logging.getLogger('').addHandler(h)
+        self.assertEqual(build_description(), '''\
+<--""
+   Level WARNING
+   Handler HTTP POST to http://api.example.com//logs
+''')
 
     def test_2_dot_5_handlers(self):
         if sys.version_info < (2, 5):
