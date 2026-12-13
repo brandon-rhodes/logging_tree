@@ -125,7 +125,7 @@ handler_formats = {  # Someday we will switch to .format() when Py2.6 is gone.
     logging.handlers.DatagramHandler: 'Datagram %(host)s %(port)r',
     logging.handlers.SysLogHandler: 'SysLog %(address)r facility=%(facility)r',
     logging.handlers.SMTPHandler: 'SMTP via %(mailhost)s to %(toaddrs)s',
-    logging.handlers.HTTPHandler: 'HTTP %(method)s to http://%(host)s/%(url)s',
+    logging.handlers.HTTPHandler: 'HTTP %(method)s to http://%(host)s%(url)s',
     logging.handlers.BufferingHandler: 'Buffering capacity=%(capacity)r',
     logging.handlers.MemoryHandler: 'Memory capacity=%(capacity)r',
     }
